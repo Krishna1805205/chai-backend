@@ -50,7 +50,7 @@ const userSchema=({
 
 UserSchema.pre("Save",async function(next){
     if(!this.isModified("password")) return next();
-    this.password=bcrypt.hash(this.password,10)
+    this.password=await bcrypt.hash(this.password, 10)
     next()
 })
 UserSchema.methods.isPasswordCorrect=async function(password){
@@ -61,7 +61,7 @@ UserSchema.methods.generateAcessToken=function(){
         {                              //payload
             _id:this._id,
             email:this.email,
-            username:this.username,
+            Username:this.Username,
             fullName:this.fullName
         },
         process.env.ACCESS_TOKEN_SECRET,
@@ -82,4 +82,4 @@ UserSchema.methods.generateRefreshToken=function(){
         }
     )
 }
-export const  User= mongoose.model("User",userScehema)
+export const  User= mongoose.model("User",userSchema)
