@@ -9,14 +9,16 @@ import fs from "fs"   // files system lik efspromises.unlink or read or write
     });
 const uploadOnCloudinary=async(localFilePath)=>{
     try{
-       if(localFilePath)return null;
+       if(!localFilePath)return null;
        //upload the file on cloudinary
         const response=await cloudinary.uploader.upload(localFilePath,{
          resource_type:"auto"
        })
        //file has been uploaded  success
-       console.log("file :is uploaded on cloudinay",response.url);
-       return response;
+       //console.log("file :is uploaded on cloudinay",response.url);
+       fs.unlinkSync(localFilePath);
+      return response;
+    
     }
     catch(error){
       fs.unlinkSync(localFilePath) // remove the locally saved temporary file as the uplaod operation got failed

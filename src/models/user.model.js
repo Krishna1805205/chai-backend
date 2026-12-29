@@ -1,8 +1,8 @@
-import mongoose,{Schema} from mongoose;
+import mongoose,{Schema} from "mongoose"
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
-const userSchema=({
-    Username:{
+const userSchema=new Schema({
+    username:{
         type:String,
         required:true,
         unique:true,
@@ -34,7 +34,7 @@ const userSchema=({
     },
     watchHistory:[{
         type:Schema.Types.ObjectId,
-        type:"Video"
+        ref:"Video"
     }],
     password:{
         type:String,
@@ -48,15 +48,15 @@ const userSchema=({
     
 },{timestamps:true})
 
-UserSchema.pre("Save",async function(next){
-    if(!this.isModified("password")) return next();
+userSchema.pre("save",async function(){
+    if(!this.isModified("password")) return;
     this.password=await bcrypt.hash(this.password, 10)
-    next()
+   
 })
-UserSchema.methods.isPasswordCorrect=async function(password){
+userSchema.methods.isPasswordCorrect=async function(password){
     return await bcrypt.compare(password,this.password)
 }
-UserSchema.methods.generateAcessToken=function(){
+userSchema.methods.generateAcessToken=function(){
     jwt.sign(
         {                              //payload
             _id:this._id,
@@ -70,7 +70,7 @@ UserSchema.methods.generateAcessToken=function(){
         }
     )
 }
-UserSchema.methods.generateRefreshToken=function(){
+userSchema.methods.generateRefreshToken=function(){
       jwt.sign(
         {                              //payload
             _id:this._id,
