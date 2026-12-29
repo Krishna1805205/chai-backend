@@ -15,7 +15,7 @@ const registerUser=asyncHandler(async(req,res)=>{
     //  return response
 
     const {fullName,email,username,password}=req.body
-    console.log("email",email);
+    //console.log("email",email);
     if(
         [fullName,email,username,password].some((field)=>
             field?.trim()=="")
@@ -29,12 +29,16 @@ const registerUser=asyncHandler(async(req,res)=>{
           throw new ApiError(409,"User with email or username already exist")
         }
         const avatarLocalPath=req.files?.avatar[0]?.path;  //multer ne jo  path upload kara kra hai avatar file ka jo ki humlog se upload wale middleware se liya tha wo return kar dega
-        const converImageLocalPath=req.files ?.coverImage[0].path
+        //const converImageLocalPath=req.files ?.coverImage[0].path
+       let coverImageLocalPath;
+if (req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length > 0) {
+  coverImageLocalPath = req.files.coverImage[0].path;
+}
         if(!avatarLocalPath){
             throw new ApiError(400,"Avatar file is required")
         }
         const avatar =await uploadOnCloudinary(avatarLocalPath)
-        const coverImage  =await uploadOnCloudinary(converImageLocalPath)
+        const coverImage  =await uploadOnCloudinary(coverImageLocalPath)
           
     const user =await User.create({
         fullName,
